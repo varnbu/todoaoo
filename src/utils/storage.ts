@@ -10,6 +10,16 @@ interface StoredUser {
   password: string;
 }
 
+const migrateTask = (task: any): Task => {
+  if (!task.order && task.order !== 0) {
+    return {
+      ...task,
+      order: 0,
+    };
+  }
+  return task;
+};
+
 export const storage = {
   getUsers: (): StoredUser[] => {
     const users = localStorage.getItem(USERS_KEY);
@@ -35,12 +45,13 @@ export const storage = {
 
   getTasks: (userId: string): Task[] => {
     const allTasks = JSON.parse(localStorage.getItem(TASKS_KEY) || '{}');
-    return allTasks[userId] || [];
+    const userTasks = allTasks[userId] || [];
+    return userTasks.map(migrateTask);
   },
 
   saveTasks: (userId: string, tasks: Task[]) => {
     const allTasks = JSON.parse(localStorage.getItem(TASKS_KEY) || '{}');
     allTasks[userId] = tasks;
     localStorage.setItem(TASKS_KEY, JSON.stringify(allTasks));
-  }
+  },
 };
